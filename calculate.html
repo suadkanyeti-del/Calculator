@@ -1,0 +1,116 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Modern Calculator</title>
+    <link rel="stylesheet" href="calculate.css"
+</head>
+<body>
+    <main class="calculator-shell">
+        <section class="calculator-card">
+            <h1>Calculator</h1>
+
+            <div class="calculator-inputs">
+                <input type="number" id="num1" step="any" placeholder="First number" />
+                <input type="number" id="num2" step="any" placeholder="Second number" />
+            </div>
+
+            <div class="calculator-buttons">
+                <button type="button" class="operator" data-operator="+">+</button>
+                <button type="button" class="operator" data-operator="-">-</button>
+                <button type="button" class="operator" data-operator="x">x</button>
+                <button type="button" class="operator" data-operator="/">/</button>
+
+                <button type="button" class="operator" data-operator="%">%</button>
+                <button type="button" class="operator" data-operator="^">^</button>
+                <button type="button" class="action" id="clearBtn">Clear</button>
+                <button type="button" class="equal" id="equalsBtn">=</button>
+            </div>
+
+            <p id="result" aria-live="polite">Result: 0</p>
+        </section>
+    </main>
+
+    <script>
+        let currentOperator = null;
+
+        const num1Input = document.getElementById("num1");
+        const num2Input = document.getElementById("num2");
+        const resultBox = document.getElementById("result");
+
+        function getNumbers() {
+            const num1 = parseFloat(num1Input.value);
+            const num2 = parseFloat(num2Input.value);
+
+            if (isNaN(num1) || isNaN(num2)) {
+                throw new Error("Please input both numbers.");
+            }
+
+            return { num1, num2 };
+        }
+
+        function calculateExpression(num1, num2, operator) {
+            switch (operator) {
+                case "+":
+                    return num1 + num2;
+                case "-":
+                    return num1 - num2;
+                case "x":
+                    return num1 * num2;
+                case "/":
+                    if (num2 === 0) {
+                        throw new Error("Cannot divide by zero.");
+                    }
+                    return num1 / num2;
+                case "%":
+                    if (num2 === 0) {
+                        throw new Error("Cannot divide by zero for modulus.");
+                    }
+                    return num1 % num2;
+                case "^":
+                    return Math.pow(num1, num2);
+                default:
+                    throw new Error("Invalid operator.");
+            }
+        }
+
+        document.querySelectorAll(".operator").forEach(button => {
+            button.addEventListener("click", () => {
+                try {
+                    getNumbers();
+                    currentOperator = button.dataset.operator;
+                    resultBox.textContent = `Selected operator: ${currentOperator}`;
+                } catch (error) {
+                    alert(error.message);
+                }
+            });
+        });
+
+        document.getElementById("equalsBtn").addEventListener("click", () => {
+            try {
+                const { num1, num2 } = getNumbers();
+
+                if (!currentOperator) {
+                    resultBox.textContent = `Result: ${num1}`;
+                    return;
+                }
+
+                const total = calculateExpression(num1, num2, currentOperator);
+                resultBox.textContent = `Result: ${total}`;
+                currentOperator = null;
+            } catch (error) {
+                alert(error.message);
+            }
+        });
+
+        document.getElementById("clearBtn").addEventListener("click", () => {
+            num1Input.value = "";
+            num2Input.value = "";
+            currentOperator = null;
+            resultBox.textContent = "Result: 0";
+        });
+    </script>
+</body>
+</html>
